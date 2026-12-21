@@ -22,8 +22,10 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
   const [selectedIndex, setSelectedIndex] = useState(initialIndex);
   const [incomingIndex, setIncomingIndex] = useState<number | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const isNavigating = useRef(false);
+  const isClosing = useRef(false);
   const navigationRequest = useRef(0);
   const decodedImages = useRef(new Map<string, Promise<HTMLImageElement>>());
   const stageRef = useRef<HTMLDivElement>(null);
@@ -34,6 +36,11 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
   const currentPhoto = photos[selectedIndex];
   const displayedIndex = incomingIndex ?? selectedIndex;
   const displayedPhoto = photos[displayedIndex];
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setIsOpen(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -127,7 +134,7 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
 
   const showPhoto = useCallback(
     (direction: -1 | 1) => {
-      if (isNavigating.current) return;
+      if (isNavigating.current || isClosing.current) return;
 
       const nextIndex =
         (selectedIndex + direction + photos.length) % photos.length;
@@ -165,13 +172,27 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
   );
 
   const closePhoto = useCallback(() => {
+    if (isClosing.current) return;
+    isClosing.current = true;
     navigationRequest.current += 1;
     isNavigating.current = false;
-    onClose();
-  }, [onClose]);
+    setIsOpen(false);
+  }, []);
+
+  const handleCloseTransitionEnd = (
+    event: React.TransitionEvent<HTMLDivElement>,
+  ) => {
+    if (
+      isClosing.current &&
+      event.target === event.currentTarget &&
+      event.propertyName === "opacity"
+    ) {
+      onClose();
+    }
+  };
 
   const finishPhotoTransition = () => {
-    if (incomingIndex === null) return;
+    if (incomingIndex === null || isClosing.current) return;
     setSelectedIndex(incomingIndex);
     setIncomingIndex(null);
     setIsTransitioning(false);
@@ -215,8 +236,11 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-80 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+      className={`fixed inset-0 z-80 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md transition-opacity duration-300 ease-out ${
+        isOpen ? "opacity-100" : "opacity-0"
+      }`}
       onClick={closePhoto}
+      onTransitionEnd={handleCloseTransitionEnd}
       role="dialog"
       aria-modal="true"
       aria-label={`Foto: ${displayedPhoto.alt}`}
@@ -230,7 +254,11 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
         <X className="h-5 w-5" />
       </button>
       <div
-        className="relative mx-auto flex w-[94vw] max-w-full flex-col items-center lg:max-w-[1500px]"
+        className={`relative mx-auto flex w-[94vw] max-w-full flex-col items-center transition-[opacity,transform] duration-300 ease-out lg:max-w-[1500px] ${
+          isOpen
+            ? "translate-y-0 scale-100 opacity-100"
+            : "translate-y-2 scale-95 opacity-0"
+        }`}
         onClick={(event) => event.stopPropagation()}
       >
         <div
