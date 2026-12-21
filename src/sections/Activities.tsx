@@ -5,17 +5,17 @@ import { useScrollReveal } from "../hooks/useScrollReveal";
 const activities = [
   {
     icon: Footprints,
-    title: "Wandelen en fietsen",
+    title: "Wandelen & fietsen",
     desc: "Stap de voordeur uit en start direct op aangesloten wandelknooppunten en rustige landelijke fietsroutes.",
   },
   {
     icon: Trees,
-    title: "Flora & Fauna ontdekken",
+    title: "Flora & fauna ontdekken",
     desc: "Geniet van fazanten, hazen en reeën in de vroege ochtend en kom volledig tot rust tussen het groen.",
   },
   {
     icon: Waves,
-    title: "Ontspannen & Terras",
+    title: "Ontspannen & terras",
     desc: "Geniet op het privéterras van weidse zonsondergangen met een lokaal streekbiertje of barbecue.",
   },
 ];

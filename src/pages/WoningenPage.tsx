@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Check, FileText, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, FileText, X } from "lucide-react";
+import { createPortal } from "react-dom";
 import type { SiteSettings } from "../lib/sanity";
 import { useScrollReveal } from "../hooks/useScrollReveal";
 
@@ -12,14 +13,277 @@ const smallHouseHighlights = [
 
 const largeHouseHighlights = [
   "6 slaapkamers, 3 badkamers en 2 aparte toiletten",
-  "Benedenverdieping: Semi-professionele keuken, ruime eet- en zithoek, 2 slaapkamers, 2 badkamers en 1 apart toilet",
+  "Benedenverdieping: semi-professionele keuken, ruime eet- en zithoek, 2 slaapkamers, 2 badkamers en 1 apart toilet",
   "Bovenverdieping: 4 slaapkamers, 1 badkamer, 1 apart toilet en een extra zitruimte op de nachthal",
   "Rolstoeltoegankelijke ruimtes op de benedenverdieping",
 ];
 
+type PropertyPhoto = {
+  src: string;
+  room: string;
+};
+
+const smallHousePhotos: PropertyPhoto[] = [
+  { src: "/images/kleinewoning/living 0019.webp", room: "Zitruimte" },
+  { src: "/images/kleinewoning/keuken 0015.webp", room: "Keuken" },
+  {
+    src: "/images/kleinewoning/kamer beneden rechts  0021.webp",
+    room: "Slaapkamer beneden",
+  },
+  {
+    src: "/images/kleinewoning/kamer boven linksboven 0037.webp",
+    room: "Slaapkamer 1 boven",
+  },
+  {
+    src: "/images/kleinewoning/kamer boven rechtsboven 0036.webp",
+    room: "Slaapkamer 2 boven",
+  },
+  {
+    src: "/images/kleinewoning/kamer boven rechtsonder0031.webp",
+    room: "Slaapkamer 3 boven",
+  },
+  {
+    src: "/images/kleinewoning/badkamer beneden 0024.webp",
+    room: "Badkamer beneden",
+  },
+  {
+    src: "/images/kleinewoning/badkamer boven 0044.webp",
+    room: "Badkamer boven",
+  },
+  {
+    src: "/images/kleinewoning/badkamer boven 0047.webp",
+    room: "Badkamer boven",
+  },
+  {
+    src: "/images/kleinewoning/toilet beneden 0028.webp",
+    room: "Toilet beneden",
+  },
+  {
+    src: "/images/kleinewoning/toilet boven 0040.webp",
+    room: "Toilet boven",
+  },
+  { src: "/images/kleinewoning/buiten 0002.webp", room: "Buitenaanzicht" },
+];
+
+const largeHousePhotos: PropertyPhoto[] = [
+  { src: "/images/grotewoning/living 0053.webp", room: "Zitruimte" },
+  { src: "/images/grotewoning/keuken 0051.webp", room: "Keuken" },
+  {
+    src: "/images/grotewoning/Kamer beneden links 0064.webp",
+    room: "Slaapkamer 1 beneden",
+  },
+  {
+    src: "/images/grotewoning/Kamer beneden rechts 0060.webp",
+    room: "Slaapkamer 2 beneden",
+  },
+  {
+    src: "/images/grotewoning/kamer boven linksonder 0093.webp",
+    room: "Slaapkamer 1 boven",
+  },
+  {
+    src: "/images/grotewoning/kamer boven rechtsboven 0082.webp",
+    room: "Slaapkamer 2 boven",
+  },
+  {
+    src: "/images/grotewoning/kamer boven rechtsmidden0087.webp",
+    room: "Slaapkamer 3 boven",
+  },
+  {
+    src: "/images/grotewoning/Kamer boven rechtsonder 0077.webp",
+    room: "Slaapkamer 4 boven",
+  },
+  {
+    src: "/images/grotewoning/kamer boven rechtsonder 0080.webp",
+    room: "Slaapkamer 4 boven",
+  },
+  { src: "/images/grotewoning/speelhoek boven 0074.webp", room: "Speelhoek boven" },
+  {
+    src: "/images/grotewoning/badkamer beneden links 0066.webp",
+    room: "Badkamer 1 beneden",
+  },
+  {
+    src: "/images/grotewoning/badkamer beneden links 0067.webp",
+    room: "Badkamer 1 beneden",
+  },
+  {
+    src: "/images/grotewoning/badkamer beneden rechts 0057.webp",
+    room: "Badkamer 2 beneden",
+  },
+  { src: "/images/grotewoning/badkamer boven 0090.webp", room: "Badkamer boven" },
+  { src: "/images/grotewoning/toilet boven 0088.webp", room: "Toilet boven" },
+  { src: "/images/grotewoning/buiten 0070.webp", room: "Buitenaanzicht" },
+];
+
+type PropertyPhotoGalleryProps = {
+  photos: PropertyPhoto[];
+  propertyName: string;
+  accent: "blue" | "emerald";
+};
+
+const PropertyPhotoGallery: React.FC<PropertyPhotoGalleryProps> = ({
+  photos,
+  propertyName,
+  accent,
+}) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPhotoOpen, setIsPhotoOpen] = useState(false);
+  const activePhoto = photos[activeIndex];
+  const accentText = accent === "blue" ? "text-blue-500" : "text-emerald-600";
+
+  useEffect(() => {
+    if (!isPhotoOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsPhotoOpen(false);
+      } else if (event.key === "ArrowLeft") {
+        setActiveIndex(
+          (currentIndex) => (currentIndex - 1 + photos.length) % photos.length,
+        );
+      } else if (event.key === "ArrowRight") {
+        setActiveIndex((currentIndex) => (currentIndex + 1) % photos.length);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isPhotoOpen, photos.length]);
+
+  const showPhoto = (direction: -1 | 1) => {
+    setActiveIndex(
+      (currentIndex) =>
+        (currentIndex + direction + photos.length) % photos.length,
+    );
+  };
+
+  const previewPhotos = photos.slice(0, 3);
+  const gridLayout =
+    previewPhotos.length === 1
+      ? "grid-cols-1 grid-rows-1"
+      : previewPhotos.length === 2
+        ? "grid-cols-2 grid-rows-1"
+        : "grid-cols-2 grid-rows-2";
+
+  return (
+    <>
+      <div className="px-8 pt-7 sm:px-10">
+        <h3
+          className={`mb-4 text-xs font-semibold uppercase tracking-[0.2em] ${accentText}`}
+        >
+          Foto’s {propertyName.toLowerCase()}
+        </h3>
+        <div
+          className={`grid h-64 gap-2 overflow-hidden rounded-2xl sm:h-80 ${gridLayout}`}
+        >
+          {previewPhotos.map((photo, index) => {
+            const isPrimary = previewPhotos.length === 3 && index === 0;
+            const isLastPreview =
+              index === previewPhotos.length - 1 &&
+              photos.length > previewPhotos.length;
+            const tileLayout = isPrimary ? "row-span-2" : "";
+
+            return (
+              <button
+                key={`${photo.src}-${index}`}
+                type="button"
+                onClick={() => {
+                  setActiveIndex(index);
+                  setIsPhotoOpen(true);
+                }}
+                className={`group relative min-h-0 overflow-hidden rounded-xl bg-gray-100 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${tileLayout}`}
+                aria-label={`Vergroot foto: ${photo.room} - ${propertyName}`}
+              >
+                <img
+                  src={photo.src}
+                  alt={`${photo.room} van de ${propertyName.toLowerCase()}`}
+                  loading="lazy"
+                  decoding="async"
+                  width={1200}
+                  height={750}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-3 pt-8 text-left text-xs font-medium text-white sm:text-sm">
+                  {photo.room}
+                </span>
+                {isLastPreview && (
+                  <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/55 text-sm font-semibold text-white transition group-hover:bg-black/65">
+                    <span>Bekijk alle foto’s</span>
+                    <span className="text-xs font-normal">
+                      {photos.length} foto’s
+                    </span>
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {isPhotoOpen &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-80 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+            onClick={() => setIsPhotoOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Foto ${activePhoto.room} - ${propertyName}`}
+          >
+            <button
+              type="button"
+              onClick={() => setIsPhotoOpen(false)}
+              className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-xl border border-white/25 bg-black/35 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-6 sm:top-6"
+              aria-label="Sluit foto"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <div
+              className="relative mx-auto flex w-fit max-w-full flex-col items-center justify-center"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="relative inline-flex max-h-[76vh] max-w-full items-center justify-center overflow-hidden rounded-2xl lg:max-h-[86vh]">
+                <img
+                  src={activePhoto.src}
+                  alt={`${activePhoto.room} van de ${propertyName.toLowerCase()}`}
+                  className="block h-auto w-auto max-h-[76vh] max-w-full rounded-2xl object-contain shadow-2xl lg:max-h-[86vh]"
+                />
+                {photos.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => showPhoto(-1)}
+                      className="absolute left-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl border border-white/25 bg-black/35 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:left-3 sm:h-11 sm:w-11"
+                      aria-label="Vorige foto"
+                    >
+                      <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => showPhoto(1)}
+                      className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl border border-white/25 bg-black/35 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-3 sm:h-11 sm:w-11"
+                      aria-label="Volgende foto"
+                    >
+                      <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
+                    </button>
+                  </>
+                )}
+                <span className="absolute bottom-2 right-2 rounded-lg border border-white/20 bg-black/55 px-3 py-1 text-xs font-medium text-white shadow-lg backdrop-blur-md sm:bottom-3 sm:right-3">
+                  {activeIndex + 1} / {photos.length}
+                </span>
+              </div>
+              <p className="mt-3 w-fit max-w-full rounded-lg bg-black/60 px-3 py-2 text-center text-sm text-white">
+                {activePhoto.room} - {propertyName}
+              </p>
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+};
+
 const advantages = [
   "Uitzonderlijk uitzicht op de Rodeberg, Dranouter, Nieuwkerke, Rijsel en de Douvevallei",
-  "Rustige ligging, maar toch dichtbij Ieper, Poperinge, Rijsel en Belle",
+  "Rustige ligging, maar toch dicht bij Ieper, Poperinge, Rijsel en Belle",
   "Wandelafstand van zetellift, manège, minigolf, fietsenverhuur en gezellige cafés en restaurants",
   "Ruime terrassen met tuinmeubilair, BBQ en speelweide voor kinderen",
   "Binnenspeelruimte, fietsenberging en laadpaal voor elektrische wagens",
@@ -110,41 +374,45 @@ export const WoningenPage: React.FC<WoningenPageProps> = ({
         </div>
       </section>
 
-      {imageOpen && (
-        <div
-          className="fixed inset-0 z-80 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-          onClick={() => setImageOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Vergrote plattegrond van de woningen"
-        >
+      {imageOpen &&
+        createPortal(
           <div
-            className="relative mx-auto"
-            onClick={(event) => event.stopPropagation()}
+            className="fixed inset-0 z-80 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+            onClick={() => setImageOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Vergrote plattegrond van de woningen"
           >
             <button
               type="button"
               onClick={() => setImageOpen(false)}
-              className="absolute -top-4 -right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white text-gray-900 shadow-lg transition hover:scale-105"
+              className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-xl border border-white/25 bg-black/35 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-6 sm:top-6"
               aria-label="Sluit afbeelding"
             >
               <X className="h-5 w-5" />
             </button>
-            <img
-              src="/images/hoeve.webp"
-              alt="Vergrote plattegrond van de woningen op 4windenhof"
-              loading="lazy"
-              decoding="async"
-              width={1600}
-              height={1200}
-              className="max-h-[85vh] w-full rounded-2xl object-contain shadow-2xl"
-            />
-            <p className="mt-3 text-center text-sm text-white/90">
-              Plattegrond van de woningen
-            </p>
-          </div>
-        </div>
-      )}
+            <div
+              className="relative mx-auto flex w-fit max-w-full flex-col items-center"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="relative inline-flex max-h-[76vh] max-w-full items-center justify-center overflow-hidden rounded-2xl lg:max-h-[86vh]">
+                <img
+                  src="/images/hoeve.webp"
+                  alt="Vergrote plattegrond van de woningen op 4windenhof"
+                  loading="lazy"
+                  decoding="async"
+                  width={1600}
+                  height={1200}
+                  className="block h-auto w-auto max-h-[76vh] max-w-full rounded-2xl object-contain shadow-2xl lg:max-h-[86vh]"
+                />
+              </div>
+              <p className="mt-3 w-fit max-w-full rounded-lg bg-black/60 px-3 py-2 text-center text-sm text-white">
+                Plattegrond van de woningen
+              </p>
+            </div>
+          </div>,
+          document.body,
+        )}
 
       <section
         ref={introRef}
@@ -167,6 +435,11 @@ export const WoningenPage: React.FC<WoningenPageProps> = ({
                 die graag samen zijn, maar toch hun eigen plek willen hebben.
               </p>
             </div>
+            <PropertyPhotoGallery
+              photos={smallHousePhotos}
+              propertyName="Kleine woning"
+              accent="blue"
+            />
             <div className="p-8 sm:p-10 space-y-5">
               <ul className="space-y-3">
                 {smallHouseHighlights.map((item) => (
@@ -218,6 +491,11 @@ export const WoningenPage: React.FC<WoningenPageProps> = ({
                 of vriendengroepen waar veel ruimte en comfort belangrijk zijn.
               </p>
             </div>
+            <PropertyPhotoGallery
+              photos={largeHousePhotos}
+              propertyName="Grote woning"
+              accent="emerald"
+            />
             <div className="p-8 sm:p-10 space-y-5">
               <ul className="space-y-3">
                 {largeHouseHighlights.map((item) => (

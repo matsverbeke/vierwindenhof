@@ -59,7 +59,7 @@ export const StatsAndIntro: React.FC<StatsAndIntroProps> = ({
       {/* Introductietekst */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 text-center animate-rise-in [animation-delay:160ms]">
         <h2 className="text-3xl sm:text-4xl font-bold font-serif text-foreground tracking-tight">
-          Welkom in het 4windenhof
+          Welkom in 4windenhof
         </h2>
         <div className="mt-6 space-y-4 text-gray-600 leading-relaxed text-base sm:text-lg">
           <p>
@@ -74,7 +74,7 @@ export const StatsAndIntro: React.FC<StatsAndIntroProps> = ({
           <p>
             Beide woningen zijn ingericht met hedendaags comfort en een warme
             landelijke sfeer, zodat je zorgeloos kunt ontspannen. Tegelijk is
-            alles dichtbij: lokale streekproducten, bakkerijen, cafés en de
+            alles dichtbij: lokale streekproducten, bakkerijen, gezellige cafés en de
             mooiste plekjes van de Westhoek liggen binnen handbereik tijdens je
             verblijf in Heuvelland.
           </p>

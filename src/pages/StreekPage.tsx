@@ -128,8 +128,8 @@ export const StreekPage: React.FC = () => {
                 Wandelen en fietsen in Loker, Heuvelland
               </h1>
               <p className="text-lg sm:text-xl text-white/85 max-w-3xl leading-relaxed">
-                Rond 4windenhof ontdek je een van de mooiste delen van
-                Heuvelland: heuvels, wandelroutes, fietspaden, kindvriendelijke
+                Rond 4windenhof ontdek je één van de mooiste delen van
+                Heuvelland: wandelroutes, heuvels, fietspaden, kindvriendelijke
                 uitstappen en gezellige dorpsplekken maken van elk verblijf een
                 ontspannen vakantie in Heuvelland.
               </p>

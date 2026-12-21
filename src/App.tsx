@@ -270,8 +270,8 @@ export default function App() {
         ) : (
           <main className="grow">
             <HeroBooking
-              title="4windenhof, Landelijk vakantiehuis te Loker"
-              description="Kindvriendelijk en toegankelijk logeren."
+              title="4windenhof, landelijk vakantiehuis te Loker"
+              description="Kindvriendelijk en toegankelijk logeren"
               siteSettings={siteSettings}
               availabilityPeriods={availabilityPeriods}
             />

@@ -11,8 +11,8 @@ type HeroBookingProps = {
 };
 
 export const HeroBooking: React.FC<HeroBookingProps> = ({
-  title = "4windenhof, Landelijk vakantiehuis te Loker",
-  description = "Kindvriendelijk en toegankelijk logeren.",
+  title = "4windenhof, landelijk vakantiehuis te Loker",
+  description = "Kindvriendelijk en toegankelijk logeren",
   siteSettings = null,
   availabilityPeriods = [],
 }) => {
