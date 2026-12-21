@@ -8,7 +8,7 @@ const photos = [
   { src: "/images/2.webp", alt: "Overkapping" },
   { src: "/images/bovenaanzicht.webp", alt: "Bovenaanzicht" },
   { src: "/images/plakkaat 0094.webp", alt: "Uitzicht" },
-  { src: "/images/20230306_161749.webp", alt: "Woonkamer grote woning" },
+  { src: "/images/20230306_161749.webp", alt: "Woonkamer" },
   { src: "/images/IMG_20180905_190559.webp", alt: "Binnenspeelruimte" },
   { src: "/images/1000014540.webp", alt: "Uitzicht" },
   { src: "/images/DSCN8084.webp", alt: "Uitzicht" },

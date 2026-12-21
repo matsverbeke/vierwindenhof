@@ -25,7 +25,7 @@ type PropertyPhoto = {
 };
 
 const smallHousePhotos: PropertyPhoto[] = [
-  { src: "/images/kleinewoning/living 0019.webp", room: "Zitruimte" },
+  { src: "/images/kleinewoning/living 0019.webp", room: "Woonkamer" },
   { src: "/images/kleinewoning/keuken 0015.webp", room: "Keuken" },
   {
     src: "/images/kleinewoning/kamer beneden rechts  0021.webp",
@@ -33,15 +33,15 @@ const smallHousePhotos: PropertyPhoto[] = [
   },
   {
     src: "/images/kleinewoning/kamer boven linksboven 0037.webp",
-    room: "Slaapkamer 1 boven",
+    room: "Slaapkamer boven",
   },
   {
     src: "/images/kleinewoning/kamer boven rechtsboven 0036.webp",
-    room: "Slaapkamer 2 boven",
+    room: "Slaapkamer boven",
   },
   {
     src: "/images/kleinewoning/kamer boven rechtsonder0031.webp",
-    room: "Slaapkamer 3 boven",
+    room: "Slaapkamer boven",
   },
   {
     src: "/images/kleinewoning/badkamer beneden 0024.webp",
@@ -67,35 +67,35 @@ const smallHousePhotos: PropertyPhoto[] = [
 ];
 
 const largeHousePhotos: PropertyPhoto[] = [
-  { src: "/images/grotewoning/living 0053.webp", room: "Zitruimte" },
+  { src: "/images/grotewoning/living 0053.webp", room: "Woonkamer" },
   { src: "/images/grotewoning/keuken 0051.webp", room: "Keuken" },
   {
     src: "/images/grotewoning/Kamer beneden links 0064.webp",
-    room: "Slaapkamer 1 beneden",
+    room: "Slaapkamer beneden",
   },
   {
     src: "/images/grotewoning/Kamer beneden rechts 0060.webp",
-    room: "Slaapkamer 2 beneden",
+    room: "Slaapkamer beneden",
   },
   {
     src: "/images/grotewoning/kamer boven linksonder 0093.webp",
-    room: "Slaapkamer 1 boven",
+    room: "Slaapkamer boven",
   },
   {
     src: "/images/grotewoning/kamer boven rechtsboven 0082.webp",
-    room: "Slaapkamer 2 boven",
+    room: "Slaapkamer boven",
   },
   {
     src: "/images/grotewoning/kamer boven rechtsmidden0087.webp",
-    room: "Slaapkamer 3 boven",
+    room: "Slaapkamer boven",
   },
   {
     src: "/images/grotewoning/Kamer boven rechtsonder 0077.webp",
-    room: "Slaapkamer 4 boven",
+    room: "Slaapkamer boven",
   },
   {
     src: "/images/grotewoning/kamer boven rechtsonder 0080.webp",
-    room: "Slaapkamer 4 boven",
+    room: "Slaapkamer boven",
   },
   {
     src: "/images/grotewoning/speelhoek boven 0074.webp",

@@ -25,6 +25,7 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const isNavigating = useRef(false);
   const navigationRequest = useRef(0);
+  const decodedImages = useRef(new Map<string, Promise<HTMLImageElement>>());
   const stageRef = useRef<HTMLDivElement>(null);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const [imageDimensions, setImageDimensions] = useState<
@@ -80,6 +81,50 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
       }));
     };
 
+  const loadPhoto = useCallback((src: string) => {
+    const existing = decodedImages.current.get(src);
+    if (existing) return existing;
+
+    const image = new Image();
+    image.src = src;
+    const decoded = image.decode().then(
+      () => image,
+      (error: unknown) => {
+        decodedImages.current.delete(src);
+        throw error;
+      },
+    );
+    decodedImages.current.set(src, decoded);
+    return decoded;
+  }, []);
+
+  useEffect(() => {
+    const adjacentIndices = [
+      (selectedIndex - 1 + photos.length) % photos.length,
+      (selectedIndex + 1) % photos.length,
+    ];
+    const retainedSources = new Set([
+      photos[selectedIndex].src,
+      ...adjacentIndices.map((index) => photos[index].src),
+    ]);
+
+    for (const src of decodedImages.current.keys()) {
+      if (!retainedSources.has(src)) {
+        decodedImages.current.delete(src);
+      }
+    }
+
+    for (const index of adjacentIndices) {
+      const photo = photos[index];
+      void loadPhoto(photo.src).catch((error: unknown) => {
+        console.error(
+          `Could not preload photo viewer image: ${photo.src}`,
+          error,
+        );
+      });
+    }
+  }, [loadPhoto, photos, selectedIndex]);
+
   const showPhoto = useCallback(
     (direction: -1 | 1) => {
       if (isNavigating.current) return;
@@ -89,10 +134,8 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
       const requestId = ++navigationRequest.current;
       isNavigating.current = true;
 
-      const nextImage = new Image();
-      nextImage.src = photos[nextIndex].src;
-      void nextImage.decode().then(
-        () => {
+      void loadPhoto(photos[nextIndex].src).then(
+        (nextImage) => {
           if (requestId !== navigationRequest.current) return;
           setImageDimensions((current) => ({
             ...current,
@@ -103,11 +146,9 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
           }));
           setIncomingIndex(nextIndex);
           requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              if (requestId === navigationRequest.current) {
-                setIsTransitioning(true);
-              }
-            });
+            if (requestId === navigationRequest.current) {
+              setIsTransitioning(true);
+            }
           });
         },
         (error: unknown) => {
@@ -120,7 +161,7 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
         },
       );
     },
-    [photos, selectedIndex],
+    [loadPhoto, photos, selectedIndex],
   );
 
   const closePhoto = useCallback(() => {
@@ -193,7 +234,7 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
         onClick={(event) => event.stopPropagation()}
       >
         <div
-          className="relative flex h-[76vh] w-full max-w-full touch-pan-y items-center justify-center overflow-hidden rounded-3xl [clip-path:inset(0_round_1.5rem)] lg:h-[86vh] lg:rounded-2xl lg:[clip-path:inset(0_round_1rem)]"
+          className="relative flex h-[70vh] w-full max-w-full touch-pan-y items-center justify-center overflow-hidden rounded-3xl [clip-path:inset(0_round_1.5rem)] lg:h-[80vh] lg:rounded-2xl lg:[clip-path:inset(0_round_1rem)]"
           ref={stageRef}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
@@ -209,7 +250,7 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
             className={`block h-auto w-auto max-h-full max-w-full rounded-3xl object-contain shadow-2xl lg:rounded-2xl ${
               incomingIndex === null
                 ? "opacity-100 transition-none"
-                : `transition-opacity duration-300 ease-in-out ${
+                : `transition-opacity duration-200 ease-in-out ${
                     isTransitioning ? "opacity-0" : "opacity-100"
                   }`
             }`}
@@ -225,13 +266,13 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
                   finishPhotoTransition();
                 }
               }}
-              className={`absolute left-1/2 top-1/2 h-auto w-auto max-h-full max-w-full -translate-x-1/2 -translate-y-1/2 rounded-3xl object-contain shadow-2xl transition-opacity duration-300 ease-in-out lg:rounded-2xl ${
+              className={`absolute left-1/2 top-1/2 h-auto w-auto max-h-full max-w-full -translate-x-1/2 -translate-y-1/2 rounded-3xl object-contain shadow-2xl transition-opacity duration-200 ease-in-out lg:rounded-2xl ${
                 isTransitioning ? "opacity-100" : "opacity-0"
               }`}
             />
           )}
         </div>
-        <div className="mt-4 flex w-fit min-w-50 items-center gap-3 sm:gap-5 md:min-w-75">
+        <div className="mt-4 flex w-fit min-w-60 items-center gap-3 sm:gap-5 md:min-w-75">
           {photos.length > 1 && (
             <button
               type="button"
