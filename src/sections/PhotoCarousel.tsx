@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { createPortal } from "react-dom";
+import React, { useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PhotoViewer } from "../components/PhotoViewer";
 import { useScrollReveal } from "../hooks/useScrollReveal";
 
 const photos = [
@@ -10,8 +10,6 @@ const photos = [
   { src: "/images/plakkaat 0094.webp", alt: "Uitzicht" },
   { src: "/images/20230306_161749.webp", alt: "Woonkamer grote woning" },
   { src: "/images/IMG_20180905_190559.webp", alt: "Binnenspeelruimte" },
-
-  { src: "/images/16.webp", alt: "Uitzicht" },
   { src: "/images/1000014540.webp", alt: "Uitzicht" },
   { src: "/images/DSCN8084.webp", alt: "Uitzicht" },
 
@@ -21,37 +19,17 @@ const photos = [
   },
 ];
 
+const viewerPhotos = photos.map((photo) => ({
+  ...photo,
+  caption: photo.alt,
+}));
+
 export const PhotoCarousel: React.FC = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { ref, isVisible } = useScrollReveal();
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(
     null,
   );
-  const selectedPhoto =
-    selectedPhotoIndex === null ? null : photos[selectedPhotoIndex];
-  const selectedPhotoNumber =
-    selectedPhotoIndex === null ? 0 : selectedPhotoIndex + 1;
-
-  useEffect(() => {
-    if (selectedPhotoIndex === null) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setSelectedPhotoIndex(null);
-      } else if (event.key === "ArrowLeft") {
-        setSelectedPhotoIndex((index) =>
-          index === null ? null : (index - 1 + photos.length) % photos.length,
-        );
-      } else if (event.key === "ArrowRight") {
-        setSelectedPhotoIndex((index) =>
-          index === null ? null : (index + 1) % photos.length,
-        );
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedPhotoIndex]);
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
@@ -66,6 +44,8 @@ export const PhotoCarousel: React.FC = () => {
       });
     }
   };
+
+  const openPhoto = (index: number) => setSelectedPhotoIndex(index);
 
   return (
     <>
@@ -116,7 +96,7 @@ export const PhotoCarousel: React.FC = () => {
             <button
               key={index}
               type="button"
-              onClick={() => setSelectedPhotoIndex(index)}
+              onClick={() => openPhoto(index)}
               className="flex-shrink-0 w-72 sm:w-80 md:w-96 h-72 rounded-2xl overflow-hidden snap-start shadow-md group relative hover-lift animate-rise-in text-left"
               style={{ animationDelay: `${index * 70}ms` }}
               aria-label={`Bekijk foto: ${item.alt}`}
@@ -140,70 +120,13 @@ export const PhotoCarousel: React.FC = () => {
         </div>
       </section>
 
-      {selectedPhoto &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-80 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-            onClick={() => setSelectedPhotoIndex(null)}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Foto: ${selectedPhoto.alt}`}
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedPhotoIndex(null)}
-              className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-xl border border-white/25 bg-black/35 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-6 sm:top-6"
-              aria-label="Sluit foto"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <div
-              className="relative mx-auto flex w-fit max-w-full flex-col items-center"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className="relative inline-flex max-h-[76vh] max-w-full items-center justify-center overflow-hidden rounded-2xl lg:max-h-[86vh]">
-                <img
-                  src={selectedPhoto.src}
-                  alt={selectedPhoto.alt}
-                  className="block h-auto w-auto max-h-[76vh] max-w-full rounded-2xl object-contain shadow-2xl lg:max-h-[86vh]"
-                />
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSelectedPhotoIndex((index) =>
-                      index === null
-                        ? null
-                        : (index - 1 + photos.length) % photos.length,
-                    )
-                  }
-                  className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl border border-white/25 bg-black/35 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                  aria-label="Vorige foto"
-                >
-                  <ChevronLeft className="h-6 w-6" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSelectedPhotoIndex((index) =>
-                      index === null ? null : (index + 1) % photos.length,
-                    )
-                  }
-                  className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl border border-white/25 bg-black/35 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                  aria-label="Volgende foto"
-                >
-                  <ChevronRight className="h-6 w-6" />
-                </button>
-                <span className="absolute bottom-3 right-3 rounded-lg border border-white/20 bg-black/55 px-3 py-1 text-xs font-medium text-white shadow-lg backdrop-blur-md">
-                  {selectedPhotoNumber} / {photos.length}
-                </span>
-              </div>
-              <p className="mt-3 w-fit max-w-full rounded-lg bg-black/60 px-3 py-2 text-center text-sm text-white">
-                {selectedPhoto.alt}
-              </p>
-            </div>
-          </div>,
-          document.body,
-        )}
+      {selectedPhotoIndex !== null && (
+        <PhotoViewer
+          photos={viewerPhotos}
+          initialIndex={selectedPhotoIndex}
+          onClose={() => setSelectedPhotoIndex(null)}
+        />
+      )}
     </>
   );
 };

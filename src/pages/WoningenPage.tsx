@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, FileText, X } from "lucide-react";
+import { Check, FileText, X } from "lucide-react";
 import { createPortal } from "react-dom";
+import { PhotoViewer } from "../components/PhotoViewer";
 import type { SiteSettings } from "../lib/sanity";
 import { useScrollReveal } from "../hooks/useScrollReveal";
 
@@ -96,7 +97,10 @@ const largeHousePhotos: PropertyPhoto[] = [
     src: "/images/grotewoning/kamer boven rechtsonder 0080.webp",
     room: "Slaapkamer 4 boven",
   },
-  { src: "/images/grotewoning/speelhoek boven 0074.webp", room: "Speelhoek boven" },
+  {
+    src: "/images/grotewoning/speelhoek boven 0074.webp",
+    room: "Speelhoek boven",
+  },
   {
     src: "/images/grotewoning/badkamer beneden links 0066.webp",
     room: "Badkamer 1 beneden",
@@ -109,7 +113,10 @@ const largeHousePhotos: PropertyPhoto[] = [
     src: "/images/grotewoning/badkamer beneden rechts 0057.webp",
     room: "Badkamer 2 beneden",
   },
-  { src: "/images/grotewoning/badkamer boven 0090.webp", room: "Badkamer boven" },
+  {
+    src: "/images/grotewoning/badkamer boven 0090.webp",
+    room: "Badkamer boven",
+  },
   { src: "/images/grotewoning/toilet boven 0088.webp", room: "Toilet boven" },
   { src: "/images/grotewoning/buiten 0070.webp", room: "Buitenaanzicht" },
 ];
@@ -125,36 +132,16 @@ const PropertyPhotoGallery: React.FC<PropertyPhotoGalleryProps> = ({
   propertyName,
   accent,
 }) => {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isPhotoOpen, setIsPhotoOpen] = useState(false);
-  const activePhoto = photos[activeIndex];
+  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(
+    null,
+  );
   const accentText = accent === "blue" ? "text-blue-500" : "text-emerald-600";
-
-  useEffect(() => {
-    if (!isPhotoOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsPhotoOpen(false);
-      } else if (event.key === "ArrowLeft") {
-        setActiveIndex(
-          (currentIndex) => (currentIndex - 1 + photos.length) % photos.length,
-        );
-      } else if (event.key === "ArrowRight") {
-        setActiveIndex((currentIndex) => (currentIndex + 1) % photos.length);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isPhotoOpen, photos.length]);
-
-  const showPhoto = (direction: -1 | 1) => {
-    setActiveIndex(
-      (currentIndex) =>
-        (currentIndex + direction + photos.length) % photos.length,
-    );
-  };
+  const viewerPhotos = photos.map((photo) => ({
+    src: photo.src,
+    alt: `${photo.room} van de ${propertyName.toLowerCase()}`,
+    caption: photo.room,
+  }));
+  const openPhoto = (index: number) => setSelectedPhotoIndex(index);
 
   const previewPhotos = photos.slice(0, 3);
   const gridLayout =
@@ -186,10 +173,7 @@ const PropertyPhotoGallery: React.FC<PropertyPhotoGalleryProps> = ({
               <button
                 key={`${photo.src}-${index}`}
                 type="button"
-                onClick={() => {
-                  setActiveIndex(index);
-                  setIsPhotoOpen(true);
-                }}
+                onClick={() => openPhoto(index)}
                 className={`group relative min-h-0 overflow-hidden rounded-xl bg-gray-100 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${tileLayout}`}
                 aria-label={`Vergroot foto: ${photo.room} - ${propertyName}`}
               >
@@ -206,11 +190,8 @@ const PropertyPhotoGallery: React.FC<PropertyPhotoGalleryProps> = ({
                   {photo.room}
                 </span>
                 {isLastPreview && (
-                  <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/55 text-sm font-semibold text-white transition group-hover:bg-black/65">
-                    <span>Bekijk alle foto’s</span>
-                    <span className="text-xs font-normal">
-                      {photos.length} foto’s
-                    </span>
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/55 px-2 text-center text-sm font-semibold text-white transition group-hover:bg-black/65">
+                    Bekijk alle {photos.length} foto’s
                   </span>
                 )}
               </button>
@@ -219,64 +200,13 @@ const PropertyPhotoGallery: React.FC<PropertyPhotoGalleryProps> = ({
         </div>
       </div>
 
-      {isPhotoOpen &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-80 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
-            onClick={() => setIsPhotoOpen(false)}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Foto ${activePhoto.room} - ${propertyName}`}
-          >
-            <button
-              type="button"
-              onClick={() => setIsPhotoOpen(false)}
-              className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-xl border border-white/25 bg-black/35 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-6 sm:top-6"
-              aria-label="Sluit foto"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <div
-              className="relative mx-auto flex w-fit max-w-full flex-col items-center justify-center"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className="relative inline-flex max-h-[76vh] max-w-full items-center justify-center overflow-hidden rounded-2xl lg:max-h-[86vh]">
-                <img
-                  src={activePhoto.src}
-                  alt={`${activePhoto.room} van de ${propertyName.toLowerCase()}`}
-                  className="block h-auto w-auto max-h-[76vh] max-w-full rounded-2xl object-contain shadow-2xl lg:max-h-[86vh]"
-                />
-                {photos.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => showPhoto(-1)}
-                      className="absolute left-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl border border-white/25 bg-black/35 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:left-3 sm:h-11 sm:w-11"
-                      aria-label="Vorige foto"
-                    >
-                      <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => showPhoto(1)}
-                      className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl border border-white/25 bg-black/35 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-3 sm:h-11 sm:w-11"
-                      aria-label="Volgende foto"
-                    >
-                      <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
-                    </button>
-                  </>
-                )}
-                <span className="absolute bottom-2 right-2 rounded-lg border border-white/20 bg-black/55 px-3 py-1 text-xs font-medium text-white shadow-lg backdrop-blur-md sm:bottom-3 sm:right-3">
-                  {activeIndex + 1} / {photos.length}
-                </span>
-              </div>
-              <p className="mt-3 w-fit max-w-full rounded-lg bg-black/60 px-3 py-2 text-center text-sm text-white">
-                {activePhoto.room} - {propertyName}
-              </p>
-            </div>
-          </div>,
-          document.body,
-        )}
+      {selectedPhotoIndex !== null && (
+        <PhotoViewer
+          photos={viewerPhotos}
+          initialIndex={selectedPhotoIndex}
+          onClose={() => setSelectedPhotoIndex(null)}
+        />
+      )}
     </>
   );
 };
